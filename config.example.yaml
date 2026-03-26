@@ -1,0 +1,7 @@
+host: "server.example.com"
+port: 22
+user: "username"
+key_path: "~/.ssh/id_rsa"
+remote_path: "/var/pgbackups"
+local_path: "~/backups"
+keep: 7
