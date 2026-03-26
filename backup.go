@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -53,7 +54,7 @@ func FindLatestBackup(sftpClient *sftp.Client, remotePath string) (string, error
 
 func DownloadBackup(sftpClient *sftp.Client, remotePath, localPath, backupName string, files []string, log *Logger) error {
 	localDir := filepath.Join(localPath, backupName)
-	remoteDir := filepath.Join(remotePath, backupName)
+	remoteDir := path.Join(remotePath, backupName)
 
 	entries, err := sftpClient.ReadDir(remoteDir)
 	if err != nil {
@@ -83,7 +84,7 @@ func DownloadBackup(sftpClient *sftp.Client, remotePath, localPath, backupName s
 			continue
 		}
 
-		remoteFile := filepath.Join(remoteDir, e.Name())
+		remoteFile := path.Join(remoteDir, e.Name())
 		localFile := filepath.Join(localDir, e.Name())
 
 		if local, err := os.Stat(localFile); err == nil && local.Size() == e.Size() {
