@@ -7,9 +7,28 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/pkg/sftp"
 )
+
+func ShouldPull(localPath string, intervalDays int) bool {
+	stateFile := filepath.Join(localPath, ".last-pull")
+	data, err := os.ReadFile(stateFile)
+	if err != nil {
+		return true
+	}
+	lastPull, err := time.Parse("2006-01-02", strings.TrimSpace(string(data)))
+	if err != nil {
+		return true
+	}
+	return time.Since(lastPull) >= time.Duration(intervalDays)*24*time.Hour
+}
+
+func MarkPulled(localPath string) error {
+	stateFile := filepath.Join(localPath, ".last-pull")
+	return os.WriteFile(stateFile, []byte(time.Now().Format("2006-01-02")), 0644)
+}
 
 func FindLatestBackup(sftpClient *sftp.Client, remotePath string) (string, error) {
 	entries, err := sftpClient.ReadDir(remotePath)

@@ -20,6 +20,7 @@ key_path: "~/.ssh/id_rsa"
 remote_path: "/var/pgbackups"
 local_path: "~/backups"
 keep: 7
+interval: 7
 # Optional: only download specific files. If omitted, all files are downloaded.
 files:
   - "mydb.sql.gz"
@@ -35,6 +36,7 @@ files:
 | `remote_path` | Remote directory containing backups      | *(required)*     |
 | `local_path`  | Local directory to store backups         | *(required)*     |
 | `keep`        | Number of backups to retain locally      | `7`              |
+| `interval`    | Days between pulls (checked daily)       | `7`              |
 | `files`       | List of specific files to download       | all files        |
 
 ## Installation
@@ -51,7 +53,7 @@ bash install.sh
 This will:
 1. Build the binary to `~/bin/go-backup`
 2. Copy `config.example.yaml` to `~/.config/go-backup/config.yaml` (if it doesn't exist)
-3. Create and load a launchd plist (`~/Library/LaunchAgents/com.go-backup.plist`) that runs at login
+3. Create and load a launchd plist (`~/Library/LaunchAgents/com.go-backup.plist`) that runs at login and every 24 hours
 
 After install, edit the config with your server details:
 
@@ -101,6 +103,8 @@ To run at login without `install.sh`, create `~/Library/LaunchAgents/com.go-back
     </array>
     <key>RunAtLoad</key>
     <true/>
+    <key>StartInterval</key>
+    <integer>86400</integer>
     <key>StandardOutPath</key>
     <string>/Users/YOURUSER/backups/go-backup.log</string>
     <key>StandardErrorPath</key>
@@ -131,7 +135,7 @@ To run at login, create a scheduled task:
 
 ```powershell
 $action = New-ScheduledTaskAction -Execute "$env:USERPROFILE\bin\go-backup.exe"
-$trigger = New-ScheduledTaskTrigger -AtLogon
+$trigger = New-ScheduledTaskTrigger -Daily -At "08:00"
 Register-ScheduledTask -TaskName "go-backup" -Action $action -Trigger $trigger -Description "Pull latest PostgreSQL backup"
 ```
 
@@ -151,10 +155,13 @@ Run manually at any time:
 ```
 
 The program will:
-1. Connect to the remote server via SSH
-2. Find the latest `backup*-daily` directory
-3. Download files (all or only those listed in `files`) if not already present locally
-4. Remove old backups, keeping only the configured number
+1. Check if the last pull was more than `interval` days ago — skip if not
+2. Connect to the remote server via SSH
+3. Find the latest `backup*-daily` directory
+4. Download files (all or only those listed in `files`) if not already present locally
+5. Remove old backups, keeping only the configured number
+
+The pull state is stored in `<local_path>/.last-pull`. Delete this file to force a new pull.
 
 Logs are written to `<local_path>/go-backup.log`:
 

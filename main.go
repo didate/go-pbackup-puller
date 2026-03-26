@@ -20,6 +20,12 @@ func main() {
 	defer log.Close()
 
 	log.Info("Starting go-backup")
+
+	if !ShouldPull(cfg.LocalPath, cfg.Interval) {
+		log.Info("Last pull was less than %d days ago, skipping", cfg.Interval)
+		return
+	}
+
 	log.Info("Connecting to %s@%s:%d", cfg.User, cfg.Host, cfg.Port)
 
 	sshClient, err := NewSSHClient(cfg)
@@ -50,6 +56,10 @@ func main() {
 		os.Exit(1)
 	}
 	log.Info("Download complete")
+
+	if err := MarkPulled(cfg.LocalPath); err != nil {
+		log.Error("Failed to save pull state: %v", err)
+	}
 
 	if err := PurgeOldBackups(cfg.LocalPath, cfg.Keep, log); err != nil {
 		log.Error("Purge failed: %v", err)

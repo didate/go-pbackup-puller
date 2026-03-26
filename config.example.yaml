@@ -5,6 +5,8 @@ key_path: "~/.ssh/id_rsa"
 remote_path: "/var/pgbackups"
 local_path: "~/backups"
 keep: 7
+# Pull interval in days. The program runs daily but only downloads if the last pull was more than this many days ago.
+interval: 7
 # List specific files to download. If empty or omitted, all files are downloaded.
 files:
   - "mydb.sql.gz"

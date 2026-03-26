@@ -39,6 +39,8 @@ cat > "$PLIST_PATH" <<EOF
     </array>
     <key>RunAtLoad</key>
     <true/>
+    <key>StartInterval</key>
+    <integer>86400</integer>
     <key>StandardOutPath</key>
     <string>$LOG_PATH</string>
     <key>StandardErrorPath</key>
@@ -56,6 +58,6 @@ echo "Loading launchd agent..."
 launchctl load "$PLIST_PATH"
 
 echo ""
-echo "Done! go-backup is installed and will run at each login."
+echo "Done! go-backup is installed and will run at login and every 24 hours."
 echo "Verify with: launchctl list | grep go-backup"
 echo "Run manually: $BINARY_PATH"

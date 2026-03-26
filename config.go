@@ -17,6 +17,7 @@ type Config struct {
 	RemotePath string   `yaml:"remote_path"`
 	LocalPath  string   `yaml:"local_path"`
 	Keep       int      `yaml:"keep"`
+	Interval   int      `yaml:"interval"`
 	Files      []string `yaml:"files"`
 }
 
@@ -68,6 +69,9 @@ func LoadConfig() (*Config, error) {
 	}
 	if cfg.Keep == 0 {
 		cfg.Keep = 7
+	}
+	if cfg.Interval == 0 {
+		cfg.Interval = 7
 	}
 
 	cfg.KeyPath = expandPath(cfg.KeyPath)
