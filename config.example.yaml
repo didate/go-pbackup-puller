@@ -5,3 +5,7 @@ key_path: "~/.ssh/id_rsa"
 remote_path: "/var/pgbackups"
 local_path: "~/backups"
 keep: 7
+# List specific files to download. If empty or omitted, all files are downloaded.
+files:
+  - "mydb.sql.gz"
+  - "otherdb.sql.gz"

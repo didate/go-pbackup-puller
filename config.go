@@ -10,13 +10,14 @@ import (
 )
 
 type Config struct {
-	Host       string `yaml:"host"`
-	Port       int    `yaml:"port"`
-	User       string `yaml:"user"`
-	KeyPath    string `yaml:"key_path"`
-	RemotePath string `yaml:"remote_path"`
-	LocalPath  string `yaml:"local_path"`
-	Keep       int    `yaml:"keep"`
+	Host       string   `yaml:"host"`
+	Port       int      `yaml:"port"`
+	User       string   `yaml:"user"`
+	KeyPath    string   `yaml:"key_path"`
+	RemotePath string   `yaml:"remote_path"`
+	LocalPath  string   `yaml:"local_path"`
+	Keep       int      `yaml:"keep"`
+	Files      []string `yaml:"files"`
 }
 
 func expandPath(path string) string {

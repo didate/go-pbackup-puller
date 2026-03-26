@@ -20,6 +20,10 @@ key_path: "~/.ssh/id_rsa"
 remote_path: "/var/pgbackups"
 local_path: "~/backups"
 keep: 7
+# Optional: only download specific files. If omitted, all files are downloaded.
+files:
+  - "mydb.sql.gz"
+  - "otherdb.sql.gz"
 ```
 
 | Field         | Description                              | Default          |
@@ -31,6 +35,7 @@ keep: 7
 | `remote_path` | Remote directory containing backups      | *(required)*     |
 | `local_path`  | Local directory to store backups         | *(required)*     |
 | `keep`        | Number of backups to retain locally      | `7`              |
+| `files`       | List of specific files to download       | all files        |
 
 ## Installation
 
@@ -148,7 +153,7 @@ Run manually at any time:
 The program will:
 1. Connect to the remote server via SSH
 2. Find the latest `backup*-daily` directory
-3. Download all files if not already present locally
+3. Download files (all or only those listed in `files`) if not already present locally
 4. Remove old backups, keeping only the configured number
 
 Logs are written to `<local_path>/go-backup.log`:

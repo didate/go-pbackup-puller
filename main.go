@@ -45,7 +45,7 @@ func main() {
 	}
 	log.Info("Latest backup: %s", latest)
 
-	if err := DownloadBackup(sftpClient, cfg.RemotePath, cfg.LocalPath, latest, log); err != nil {
+	if err := DownloadBackup(sftpClient, cfg.RemotePath, cfg.LocalPath, latest, cfg.Files, log); err != nil {
 		log.Error("Download failed: %v", err)
 		os.Exit(1)
 	}
